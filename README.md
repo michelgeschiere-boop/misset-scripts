@@ -44,3 +44,9 @@ In Webflow → Site settings → Custom code → **Footer code** (altijd `defer`
 ## Versies
 
 De site gebruikte tot 14 dec 2026 losse bestanden in de Webflow-assets (`misset-v1-xx.min.js`). Sindsdien staat de code hier.
+
+## Aanleverspecificaties (`specs-cards`)
+Rich text in `.specs_rich-text` wordt omgezet naar kaarten: `h3` gevolgd door `figure` (formaatafbeelding) en/of `p` die begint met `<em>label</em>` = één `.specs-card`; opeenvolgende kaarten komen in `.specs-cards[data-count]`, opeenvolgende `blockquote`s in `.specs-infos`. Daarna krijgt de rich text `is-cards-ready`.
+
+## Merktegels (`brand-links`)
+Brands Grid-prop *Kaarten linken naar* zet `data-brand-links` op de sectie. Bij `website` krijgen de tegels de externe URL van het merk uit het Abonneren-menu (navbar-links met `target="_blank"`, gekoppeld op merknaam) en openen ze in een nieuw tabblad. Pijl → voor interne links, ↗ voor externe (Global CSS sectie J).
