@@ -6,7 +6,7 @@
  *
  * Elke module draait los in try/catch (functie r): één fout legt de rest niet stil.
  * Modules: layout, lenis, pageload, parallax, hero-depth, nav-bold, reveal, countup, nav,
- * popups, hero-focus, multiselect, page-transition, placeholders, accordion, usp, filter,
+ * popups, hero-focus, multiselect, page-transition, placeholders, brand-links, specs-cards, accordion, usp, filter,
  * sales-tile, split-tags, lenis-prevent, slider-images, sliders, refresh.
  * Overzicht van de data-attributen: zie README.md.
  */
@@ -571,6 +571,63 @@
       r("placeholders", function () {
         o("[data-placeholder]").forEach(function (e) {
           "placeholder" in e && (e.placeholder = e.getAttribute("data-placeholder"));
+        });
+      }),
+      r("brand-links", function () {
+        // Merkkaarten op Abonneren (component-prop "Kaarten linken naar" = website): link naar de externe site
+        // van het merk, in een nieuw tabblad. De URL komt uit het Abonneren-menu (externe links in de navbar), gekoppeld op merknaam.
+        var secs = o('[data-brand-links="website"]');
+        if (secs.length) {
+          var key = function (s) {
+              return (s || "").replace(/\u00ad/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+            },
+            map = {};
+          o('[data-navbar] a[target="_blank"]').forEach(function (a) {
+            map[key(a.textContent)] = a.href;
+          });
+          secs.forEach(function (sec) {
+            o("a.brand-card", sec).forEach(function (c) {
+              var t = c.querySelector(".brand-card_title"),
+                u = t && map[key(t.textContent)];
+              u && ((c.href = u), (c.target = "_blank"), (c.rel = "noopener"), c.setAttribute("data-external", ""));
+            });
+          });
+        }
+      }),
+      r("specs-cards", function () {
+        // Aanleverspecificaties: rich text uit het CMS omzetten naar formaatkaarten.
+        // Kaart = h3 + optioneel figure (voorbeeld) + p met <em>label</em>waarde-regels.
+        // Opeenvolgende kaarten komen in .specs-cards, opeenvolgende blockquotes in .specs-infos.
+        o(".specs_rich-text").forEach(function (rt) {
+          var kids = Array.prototype.slice.call(rt.children),
+            grid = null,
+            infos = null,
+            card = null;
+          function isCardStart(el) {
+            if (el.tagName !== "H3") return !1;
+            var n = el.nextElementSibling;
+            return !!n && (n.tagName === "FIGURE" || (n.tagName === "P" && n.firstElementChild && n.firstElementChild.tagName === "EM" && n.firstChild === n.firstElementChild));
+          }
+          kids.forEach(function (el) {
+            var t = el.tagName;
+            if (isCardStart(el)) {
+              infos = null;
+              grid || ((grid = document.createElement("div")), (grid.className = "specs-cards"), rt.insertBefore(grid, el));
+              card = document.createElement("div");
+              card.className = "specs-card";
+              grid.appendChild(card);
+              card.appendChild(el);
+            } else if (card && (t === "FIGURE" || t === "P")) card.appendChild(el);
+            else if (t === "BLOCKQUOTE") {
+              grid = card = null;
+              infos || ((infos = document.createElement("div")), (infos.className = "specs-infos"), rt.insertBefore(infos, el));
+              infos.appendChild(el);
+            } else grid = card = infos = null;
+          });
+          o(".specs-cards", rt).forEach(function (g) {
+            g.setAttribute("data-count", g.children.length);
+          });
+          rt.classList.add("is-cards-ready");
         });
       }),
       r("accordion", function () {
